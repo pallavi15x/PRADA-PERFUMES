@@ -4,16 +4,16 @@ import { fragrance as F } from "@/lib/content";
 
 export default function Philosophy() {
   return (
-    <section id="collection" className="mx-auto max-w-6xl px-6 py-24 md:px-10 md:py-32">
-      <div className="grid gap-14 md:grid-cols-2">
+    <section id="collection" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 md:px-10 md:py-32">
+      <div className="grid gap-10 sm:gap-12 md:grid-cols-2 md:gap-14">
         <Reveal>
           <p className="label mb-4 text-gold">Maison Philosophy</p>
-          <h2 className="font-serif text-5xl font-light leading-[1.02] md:text-7xl">
+          <h2 className="font-serif text-4xl font-light leading-[1.04] sm:text-5xl md:text-7xl">
             Some things are felt, never seen.
           </h2>
         </Reveal>
         <Reveal delay={0.2} className="self-end">
-          <p className="max-w-md font-serif text-xl leading-loose text-beige">
+          <p className="max-w-md font-serif text-lg leading-loose text-beige sm:text-xl">
             A fragrance is the most personal thing you wear. It arrives before you do and lingers
             after you leave, and it holds a memory no one else can read. It asks for no explanation.
             It is simply, quietly, yours.
@@ -22,7 +22,7 @@ export default function Philosophy() {
       </div>
 
       {/* 3 Craftsmanship Pillars */}
-      <div className="mt-16 grid gap-6 border-t border-gold/25 pt-12 md:grid-cols-3">
+      <div className="mt-12 grid gap-5 border-t border-gold/25 pt-10 sm:mt-16 sm:pt-12 md:grid-cols-3 md:gap-6">
         {F.pillars.map((p, idx) => (
           <Reveal key={p.num} delay={idx * 0.1}>
             <article className="group h-full border border-gold/15 bg-char/35 p-6 transition-colors duration-500 hover:border-gold/50">

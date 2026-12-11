@@ -113,14 +113,15 @@ export default function Hero() {
       return null;
     };
 
-    const drawCover = (bmp: ImageBitmap, alpha: number) => {
+    const drawFrame = (bmp: ImageBitmap, alpha: number) => {
       const cw = canvas.width;
       const ch = canvas.height;
       const iw = bmp.width;
       const ih = bmp.height;
       if (!iw || !ih) return;
-      // Full-bleed edge-to-edge cover on every screen (zero black side bars)
-      const s = Math.max(cw / iw, ch / ih);
+      // Portrait / narrow screens fit the whole bottle cleanly without giant zoom; landscape fills edge-to-edge
+      const isPortraitStage = window.innerHeight > window.innerWidth;
+      const s = isPortraitStage ? Math.min(cw / iw, ch / ih) : Math.max(cw / iw, ch / ih);
       const dw = iw * s;
       const dh = ih * s;
       ctx.globalAlpha = alpha;
@@ -139,10 +140,10 @@ export default function Hero() {
       ctx.fillStyle = "#080706";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      drawCover(bmp0, 1);
+      drawFrame(bmp0, 1);
 
       if (frac > 0.01 && f1 !== f0 && bitmaps[f0] && bitmaps[f1]) {
-        drawCover(bitmaps[f1]!, frac);
+        drawFrame(bitmaps[f1]!, frac);
       }
 
       let fadeAlpha = 0;
@@ -224,17 +225,21 @@ export default function Hero() {
 
   if (reduced === true) {
     return (
-      <section className="relative h-[100svh] w-full overflow-hidden bg-ink">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={frameSrc(85)}
-          alt="PRADA perfume bottle on black marble"
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/25 to-ink/35" />
-        <div className="absolute inset-x-0 bottom-[12svh] px-6 text-center">
-          <p className="label mb-4 text-gold">PRADA MILANO · THE ART OF FRAGRANCE</p>
-          <h1 className="font-serif text-4xl font-light italic md:text-6xl">An invisible signature.</h1>
+      <section className="relative flex h-[100svh] w-full flex-col overflow-hidden bg-ink landscape:block">
+        <div className="relative mt-14 h-[44svh] w-full shrink-0 landscape:absolute landscape:inset-0 landscape:mt-0 landscape:h-full">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={frameSrc(85)}
+            alt="PRADA perfume bottle on black marble"
+            className="h-full w-full object-contain landscape:object-cover"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-transparent to-ink/60" />
+        </div>
+        <div className="flex flex-1 items-center justify-center px-6 pb-10 text-center landscape:absolute landscape:inset-0 landscape:pb-0">
+          <div>
+            <p className="label mb-3 text-gold">PRADA MILANO · THE ART OF FRAGRANCE</p>
+            <h1 className="font-serif text-4xl font-light italic md:text-6xl">An invisible signature.</h1>
+          </div>
         </div>
       </section>
     );
@@ -243,28 +248,31 @@ export default function Hero() {
   return (
     <section
       ref={section}
-      className="relative h-[100svh] w-full overflow-hidden bg-ink"
+      className="relative flex h-[100svh] w-full flex-col overflow-hidden bg-ink landscape:block"
       aria-label="The fragrance story"
     >
-      <div ref={wrap} className="absolute inset-0 h-full w-full">
+      <div
+        ref={wrap}
+        className="relative mt-14 h-[42svh] w-full shrink-0 sm:h-[46svh] landscape:absolute landscape:inset-0 landscape:mt-0 landscape:h-full"
+      >
         <canvas
           ref={cv}
           role="img"
           aria-label="Ambient luxury film of a PRADA perfume bottle"
           className="h-full w-full opacity-0 transition-opacity duration-700"
         />
-        {/* Full-bleed luxury readability scrims */}
+        {/* Seamless edge blending in portrait, subtle readability scrims in landscape */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink/55 via-transparent to-ink/65"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink/85 via-transparent to-ink/90 landscape:from-ink/55 landscape:to-ink/65"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_38%,rgba(8,7,6,0.55)_100%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_42%,rgba(8,7,6,0.55)_100%)]"
         />
       </div>
 
-      <div className="pointer-events-none absolute inset-0">
+      <div className="pointer-events-none relative flex-1 landscape:absolute landscape:inset-0 landscape:flex-none">
         {STAGES.map((s, i) => (
           <div
             key={i}
@@ -272,29 +280,35 @@ export default function Hero() {
               els.current[i] = e;
             }}
             style={{ opacity: i === 0 ? 1 : 0, willChange: "opacity, transform" }}
-            className={`absolute inset-0 flex items-center px-6 md:px-[7vw] ${s.pos}`}
+            className={`absolute inset-0 flex items-center px-5 pb-14 sm:px-8 landscape:px-[7vw] landscape:pb-0 ${s.pos}`}
           >
-            <div className={s.big ? "mx-auto max-w-2xl" : "max-w-[23rem] md:max-w-md"}>
-              <p className="mb-3 text-[0.65rem] uppercase tracking-[0.36em] text-gold">
+            <div className={s.big ? "mx-auto max-w-2xl" : "w-full max-w-[22rem] sm:max-w-[26rem] landscape:max-w-md"}>
+              <p className="mb-2.5 text-[0.6rem] uppercase tracking-[0.26em] text-gold sm:mb-3 sm:text-[0.65rem] sm:tracking-[0.36em]">
                 {s.eyebrow}
               </p>
               <div
                 ref={(e) => {
                   lines.current[i] = e;
                 }}
-                className={`mb-4 h-px w-12 bg-gold/70 ${s.pos.includes("text-center") ? "mx-auto" : s.pos.includes("text-right") ? "ml-auto" : ""} origin-left`}
+                className={`mb-3.5 h-px w-12 bg-gold/70 sm:mb-4 ${
+                  s.pos.includes("landscape:text-left")
+                    ? "mx-auto landscape:mx-0"
+                    : s.pos.includes("landscape:text-right")
+                      ? "mx-auto landscape:ml-auto landscape:mr-0"
+                      : "mx-auto"
+                } origin-left`}
                 style={{ transform: i === 0 ? "scaleX(1)" : "scaleX(0)", willChange: "transform" }}
               />
               {s.big ? (
                 <h1
-                  className="font-serif text-4xl font-light italic leading-[1.08] tracking-wide text-ivory md:text-7xl"
+                  className="font-serif text-3xl font-light italic leading-[1.08] tracking-wide text-ivory sm:text-5xl landscape:text-6xl xl:text-7xl"
                   style={{ textShadow: "0 4px 36px rgba(8,7,6,0.9)" }}
                 >
                   {s.t}
                 </h1>
               ) : (
                 <h2
-                  className="font-serif text-3xl font-light italic leading-[1.15] text-ivory md:text-5xl"
+                  className="font-serif text-2xl font-light italic leading-[1.14] text-ivory sm:text-4xl landscape:text-5xl"
                   style={{ textShadow: "0 4px 30px rgba(8,7,6,0.92)" }}
                 >
                   {s.t}
@@ -302,7 +316,7 @@ export default function Hero() {
               )}
               {s.s && (
                 <p
-                  className="mt-3 text-sm font-light leading-relaxed tracking-wide text-ivory/85 md:mt-4 md:text-base"
+                  className="mt-2.5 text-xs font-light leading-relaxed tracking-wide text-ivory/85 sm:mt-3 sm:text-sm landscape:mt-4 landscape:text-base"
                   style={{ textShadow: "0 2px 20px rgba(8,7,6,0.95)" }}
                 >
                   {s.s}
@@ -311,7 +325,7 @@ export default function Hero() {
               {s.cta && (
                 <a
                   href="#fragrance"
-                  className="mt-6 inline-block border border-gold/70 bg-ink/55 px-7 py-3 text-[0.68rem] uppercase tracking-[0.32em] text-gold backdrop-blur-sm transition-all duration-500 hover:bg-gold hover:text-ink"
+                  className="mt-4 inline-block border border-gold/70 bg-ink/60 px-6 py-2.5 text-[0.65rem] uppercase tracking-[0.26em] text-gold backdrop-blur-sm transition-all duration-500 hover:bg-gold hover:text-ink sm:mt-6 sm:px-7 sm:py-3 sm:text-[0.68rem] sm:tracking-[0.32em]"
                 >
                   Discover the Fragrance
                 </a>
@@ -321,13 +335,13 @@ export default function Hero() {
         ))}
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-7 z-20 flex justify-center">
+      <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex justify-center sm:bottom-6">
         <a
           href="#fragrance"
-          className="pointer-events-auto flex flex-col items-center gap-2 text-[0.65rem] uppercase tracking-[0.34em] text-beige/90 transition-colors duration-500 hover:text-gold"
+          className="pointer-events-auto flex flex-col items-center gap-1.5 text-[0.6rem] uppercase tracking-[0.28em] text-beige/90 transition-colors duration-500 hover:text-gold sm:gap-2 sm:text-[0.65rem] sm:tracking-[0.34em]"
         >
           <span>Scroll to Explore</span>
-          <span className="h-5 w-px animate-pulse bg-gradient-to-b from-gold/80 to-transparent" />
+          <span className="h-4 w-px animate-pulse bg-gradient-to-b from-gold/80 to-transparent sm:h-5" />
         </a>
       </div>
     </section>

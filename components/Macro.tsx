@@ -34,7 +34,7 @@ function EditorialFrame({ m, featured = false }: { m: MacroItem; featured?: bool
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_60%,rgba(8,7,6,0.55)_100%)]"
           />
         </div>
-        <figcaption className="flex flex-wrap items-baseline justify-between gap-3 border-t border-gold/15 px-5 py-4">
+        <figcaption className="flex flex-col gap-1 border-t border-gold/15 px-4 py-3.5 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-3 sm:px-5 sm:py-4">
           <span className="font-serif text-lg font-light italic text-ivory">{m.title}</span>
           <span className="label text-beige/80">{m.cap}</span>
         </figcaption>
@@ -46,17 +46,17 @@ function EditorialFrame({ m, featured = false }: { m: MacroItem; featured?: bool
 export default function Macro() {
   const [lead, ...rest] = macro;
   return (
-    <section id="story" aria-label="Craftsmanship details" className="mx-auto max-w-5xl px-6 py-20 md:px-10 md:py-28">
-      <Reveal className="mb-12 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+    <section id="story" aria-label="Craftsmanship details" className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20 md:px-10 md:py-28">
+      <Reveal className="mb-10 flex flex-col gap-3 sm:mb-12 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="label mb-3 text-gold">Craftsmanship</p>
-          <h2 className="font-serif text-4xl font-light italic md:text-5xl">Every facet, considered.</h2>
+          <h2 className="font-serif text-3xl font-light italic sm:text-4xl md:text-5xl">Every facet, considered.</h2>
         </div>
         <p className="max-w-sm text-sm font-light leading-relaxed text-beige">
           Cut crystal, warm amber essence, and an effortless mist—captured at full clarity.
         </p>
       </Reveal>
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-5 sm:gap-6 md:grid-cols-2">
         {lead && <EditorialFrame m={lead} featured />}
         {rest.map((m) => (
           <EditorialFrame key={m.title} m={m} />

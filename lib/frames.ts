@@ -47,7 +47,7 @@ export const STAGES: Stage[] = [
   {
     a: 0.2,
     b: 0.38,
-    pos: "justify-start text-left",
+    pos: "justify-center text-center landscape:justify-start landscape:text-left",
     eyebrow: "01 · THE ARCHITECTURE",
     t: "Beauty, held in crystal.",
     s: "A faceted triangle of glass, crowned with obsidian precision."
@@ -55,7 +55,7 @@ export const STAGES: Stage[] = [
   {
     a: 0.38,
     b: 0.58,
-    pos: "justify-end text-right",
+    pos: "justify-center text-center landscape:justify-end landscape:text-right",
     eyebrow: "02 · THE GESTURE",
     t: "More than a ritual.",
     s: "An intimate dialogue between the wearer and light."
@@ -63,7 +63,7 @@ export const STAGES: Stage[] = [
   {
     a: 0.58,
     b: 0.78,
-    pos: "justify-start text-left",
+    pos: "justify-center text-center landscape:justify-start landscape:text-left",
     eyebrow: "03 · THE ESSENCE",
     t: "Elegance, within reach.",
     s: "Warm ambergris, blooming jasmine, and effortless poise."

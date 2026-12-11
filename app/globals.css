@@ -1,10 +1,11 @@
 :root{--font-serif:'Cormorant Garamond';--font-sans:'Inter'}
 @tailwind base;@tailwind components;@tailwind utilities;
-html{background:#080706;color:#EDE5D9;scroll-behavior:smooth}
-body{background:#080706;font-family:var(--font-sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-.label{font-size:.68rem;letter-spacing:.32em;text-transform:uppercase;color:#C8B8A5}
+html{background:#080706;color:#EDE5D9;scroll-behavior:smooth;overflow-x:clip}
+body{background:#080706;font-family:var(--font-sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+.label{font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;color:#C8B8A5}
+@media (min-width:640px){.label{font-size:.68rem;letter-spacing:.32em}}
 .rule{height:1px;background:#C9A06C;opacity:.45}
-a:focus-visible,button:focus-visible{outline:1px solid #C9A06C;outline-offset:4px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:1px solid #C9A06C;outline-offset:3px}
 @keyframes marquee{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-50%,0,0)}}
 .animate-marquee{animation:marquee 28s linear infinite}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.animate-marquee{animation:none}}
