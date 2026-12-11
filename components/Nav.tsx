@@ -17,7 +17,7 @@ export default function Nav() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.75);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
 
@@ -48,11 +48,14 @@ export default function Nav() {
     <header className="fixed inset-x-0 top-0 z-50">
       <nav
         aria-label="Primary navigation"
-        className={`flex h-14 items-center justify-between px-4 transition-all duration-700 sm:h-16 sm:px-6 md:px-10 ${
-          scrolled || menuOpen
-            ? "border-b border-gold/20 bg-ink/90 backdrop-blur-md"
-            : "border-b border-transparent bg-gradient-to-b from-ink/75 to-transparent"
+        className={`flex h-14 items-center justify-between px-4 transition-colors duration-500 sm:h-16 sm:px-6 md:px-10 ${
+          menuOpen
+            ? "bg-ink/95 backdrop-blur-lg"
+            : scrolled
+              ? "bg-ink/75 backdrop-blur-md"
+              : "bg-transparent"
         }`}
+        style={{ textShadow: "0 1px 14px rgba(8,7,6,0.9)" }}
       >
         <a
           href="#"
