@@ -1,24 +1,67 @@
 "use client";
-import {useRef} from "react";
-import {motion, useScroll, useTransform} from "framer-motion";
-import {macro} from "@/lib/content";
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { macro, type MacroItem } from "@/lib/content";
+import Reveal from "./Reveal";
 
-function Panel({m}: {m: (typeof macro)[number]}) {
+function EditorialFrame({ m, featured = false }: { m: MacroItem; featured?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
-  const {scrollYProgress} = useScroll({target: ref, offset: ["start end", "end start"]});
-  const y = useTransform(scrollYProgress, [0, 1], ["-8%", "8%"]);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], ["-2.5%", "2.5%"]);
+
   return (
-    <div ref={ref} className="relative h-[70svh] overflow-hidden bg-ink md:h-[90svh]">
-      <motion.div style={{y, scale: 1.2}} className="absolute inset-0">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={m.src} alt={m.cap} loading="lazy" decoding="async" className="h-full w-full object-cover"
-          style={{objectPosition: m.ox, transform: `scale(${m.scale / 1.2})`, transformOrigin: m.ox}} />
-      </motion.div>
-      <p className="label absolute bottom-8 left-6 md:left-10">{m.cap}</p>
-    </div>
+    <Reveal className={featured ? "md:col-span-2" : ""}>
+      <figure
+        ref={ref}
+        className="group overflow-hidden border border-gold/20 bg-char/60"
+      >
+        <div className="relative aspect-[16/9] w-full overflow-hidden bg-ink">
+          <motion.div
+            style={{ y }}
+            className="h-full w-full will-change-transform"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={m.src}
+              alt={m.cap}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full scale-[1.05] object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.08]"
+            />
+          </motion.div>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_60%,rgba(8,7,6,0.55)_100%)]"
+          />
+        </div>
+        <figcaption className="flex flex-wrap items-baseline justify-between gap-3 border-t border-gold/15 px-5 py-4">
+          <span className="font-serif text-lg font-light italic text-ivory">{m.title}</span>
+          <span className="label text-beige/80">{m.cap}</span>
+        </figcaption>
+      </figure>
+    </Reveal>
   );
 }
 
 export default function Macro() {
-  return <section id="story" aria-label="Details">{macro.map(m => <Panel key={m.cap} m={m} />)}</section>;
+  const [lead, ...rest] = macro;
+  return (
+    <section id="story" aria-label="Craftsmanship details" className="mx-auto max-w-5xl px-6 py-20 md:px-10 md:py-28">
+      <Reveal className="mb-12 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p className="label mb-3 text-gold">Craftsmanship</p>
+          <h2 className="font-serif text-4xl font-light italic md:text-5xl">Every facet, considered.</h2>
+        </div>
+        <p className="max-w-sm text-sm font-light leading-relaxed text-beige">
+          Cut crystal, warm amber essence, and an effortless mist—captured at full clarity.
+        </p>
+      </Reveal>
+      <div className="grid gap-6 md:grid-cols-2">
+        {lead && <EditorialFrame m={lead} featured />}
+        {rest.map((m) => (
+          <EditorialFrame key={m.title} m={m} />
+        ))}
+      </div>
+    </section>
+  );
 }
