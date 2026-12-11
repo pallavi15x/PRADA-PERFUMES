@@ -1,0 +1,8 @@
+:root{--font-serif:'Cormorant Garamond';--font-sans:'Inter'}
+@tailwind base;@tailwind components;@tailwind utilities;
+html{background:#080706;color:#EDE5D9;scroll-behavior:smooth}
+body{background:#080706;font-family:var(--font-sans);-webkit-font-smoothing:antialiased}
+.label{font-size:.68rem;letter-spacing:.32em;text-transform:uppercase;color:#C8B8A5}
+.rule{height:1px;background:#C9A06C;opacity:.45}
+a:focus-visible,button:focus-visible{outline:1px solid #C9A06C;outline-offset:4px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
