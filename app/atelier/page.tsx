@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import Atelier from "@/components/Atelier";
+import RitualCards from "@/components/RitualCards";
 import Reveal from "@/components/Reveal";
-import { fragrance as F } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "The Maison Atelier | PRADA Paradoxe",
@@ -57,23 +57,7 @@ export default function AtelierPage() {
             </Link>
           </Reveal>
 
-          <div className="grid gap-6 md:grid-cols-3">
-            {F.rituals.map((ritual, idx) => (
-              <Reveal key={ritual.id} delay={idx * 0.08}>
-                <article className="stripe-card h-full rounded-sm p-7 sm:p-8">
-                  <p className="label text-gold">{ritual.timeOfDay}</p>
-                  <h3 className="mt-3 font-serif text-2xl font-light italic text-ivory sm:text-3xl">
-                    {ritual.name}
-                  </h3>
-                  <p className="mt-3 text-base leading-relaxed text-beige">{ritual.ritual}</p>
-                  <div className="mt-6 border-t border-gold/20 pt-4">
-                    <p className="text-xs uppercase tracking-[0.18em] text-muted">Accord</p>
-                    <p className="mt-1 text-sm font-medium text-ivory">{ritual.accord}</p>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
-          </div>
+          <RitualCards />
         </div>
       </section>
     </main>

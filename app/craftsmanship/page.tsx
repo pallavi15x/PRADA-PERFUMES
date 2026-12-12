@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import Macro from "@/components/Macro";
+import AnimatedPillars from "@/components/AnimatedPillars";
 import Reveal from "@/components/Reveal";
 import { fragrance as F } from "@/lib/content";
 
@@ -54,22 +55,7 @@ export default function CraftsmanshipPage() {
             </Link>
           </Reveal>
 
-          <div className="grid gap-6 md:grid-cols-3">
-            {F.pillars.map((pillar, idx) => (
-              <Reveal key={pillar.num} delay={idx * 0.08}>
-                <article className="stripe-card group h-full rounded-sm p-7 sm:p-8">
-                  <div className="flex items-center justify-between">
-                    <span className="label text-gold">{pillar.num}</span>
-                    <span className="h-px w-10 bg-gold/50 transition-all duration-500 group-hover:w-16 group-hover:bg-gold" />
-                  </div>
-                  <h3 className="mt-5 font-serif text-2xl font-light italic text-ivory sm:text-3xl">
-                    {pillar.title}
-                  </h3>
-                  <p className="mt-3 text-base leading-relaxed text-beige">{pillar.body}</p>
-                </article>
-              </Reveal>
-            ))}
-          </div>
+          <AnimatedPillars />
         </div>
       </section>
     </main>

@@ -1,28 +1,65 @@
 "use client";
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform
+} from "framer-motion";
 import Reveal, { EASE } from "./Reveal";
 import { fragrance as F } from "@/lib/content";
 import { frameSrc } from "@/lib/frames";
 
+const RITUAL_WAVE_STYLE = [
+  { rings: 2, radiusLabel: "Soft Aura · 1.2m", glyph: "☀" },
+  { rings: 3, radiusLabel: "Radiant Trail · 2.4m", glyph: "◐" },
+  { rings: 4, radiusLabel: "Deep Sillage · 3.6m", glyph: "☾" }
+];
+
 export default function Atelier({ showHeading = true }: { showHeading?: boolean }) {
   const [initials, setInitials] = useState("P.M");
   const [finish, setFinish] = useState<"gold" | "silver">("gold");
+  const [scriptStyle, setScriptStyle] = useState<"serif" | "italic">("serif");
   const [sizeIdx, setSizeIdx] = useState(1);
   const [ritualIdx, setRitualIdx] = useState(1);
+  const [engravePulse, setEngravePulse] = useState(0);
   const [saved, setSaved] = useState(false);
+
+  const prefersReduced = useReducedMotion();
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const sx = useSpring(mx, { stiffness: 140, damping: 20 });
+  const sy = useSpring(my, { stiffness: 140, damping: 20 });
+  const rotateY = useTransform(sx, [-0.5, 0.5], [-4.5, 4.5]);
+  const rotateX = useTransform(sy, [-0.5, 0.5], [4.5, -4.5]);
 
   const ritual = F.rituals[ritualIdx] ?? F.rituals[0];
   const selectedSize = F.sizes[sizeIdx] ?? F.sizes[1];
+  const waveInfo = RITUAL_WAVE_STYLE[ritualIdx] ?? RITUAL_WAVE_STYLE[1];
 
   const handleInitials = (val: string) => {
     const cleaned = val.toUpperCase().replace(/[^A-Z.]/g, "").slice(0, 4);
     setInitials(cleaned);
+    setEngravePulse((c) => c + 1);
     setSaved(false);
   };
 
+  const handleCardMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (prefersReduced) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    mx.set((e.clientX - rect.left) / rect.width - 0.5);
+    my.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const handleCardLeave = () => {
+    mx.set(0);
+    my.set(0);
+  };
+
   return (
-    <section id="atelier" className="py-16 sm:py-20 lg:py-28">
+    <section id="atelier" className="py-14 sm:py-20 lg:py-24">
       <div className="container">
         {showHeading && (
           <Reveal className="mb-10 flex flex-col gap-4 sm:mb-12 md:flex-row md:items-end md:justify-between">
@@ -39,56 +76,80 @@ export default function Atelier({ showHeading = true }: { showHeading?: boolean 
         )}
 
         <div className="grid gap-7 lg:grid-cols-[1.15fr_1fr] xl:gap-10">
-          {/* Live Monogram Preview */}
+          {/* Live 3D-Tilt & Laser Engraving Preview */}
           <Reveal>
             <div className="stripe-card rounded-sm p-5 sm:p-6 lg:p-8">
-              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-sm bg-ink">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={frameSrc(85)}
-                  alt="PRADA bottle engraving preview"
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover"
-                />
-                <div
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_52%,rgba(12,11,10,0.68)_100%)]"
-                />
-                <div className="absolute left-4 top-4 rounded-sm border border-gold/30 bg-ink/80 px-3 py-1.5 backdrop-blur-md">
-                  <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-ivory">
-                    {selectedSize.ml} · {finish === "gold" ? "Gold Foil" : "Platinum Etch"}
-                  </span>
-                </div>
-                <AnimatePresence mode="wait">
-                  {initials && (
+              <div
+                onMouseMove={handleCardMove}
+                onMouseLeave={handleCardLeave}
+                style={{ perspective: 1000 }}
+              >
+                <motion.div
+                  style={prefersReduced ? undefined : { rotateX, rotateY, transformStyle: "preserve-3d" }}
+                  className="relative aspect-[16/9] w-full overflow-hidden rounded-sm border border-gold/25 bg-ink"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={frameSrc(85)}
+                    alt="PRADA bottle engraving preview"
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full scale-[1.03] object-cover"
+                  />
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_48%,rgba(12,11,10,0.72)_100%)]"
+                  />
+
+                  {/* Animated Laser Etch Sweep when initials or finish change */}
+                  {!prefersReduced && (
                     <motion.div
-                      key={`${initials}-${finish}`}
-                      initial={{ opacity: 0, scale: 0.92 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.96 }}
-                      transition={{ duration: 0.35, ease: EASE }}
-                      className="pointer-events-none absolute left-1/2 top-[70%] -translate-x-1/2 -translate-y-1/2 text-center"
-                    >
-                      <span
-                        className={`font-serif text-sm tracking-[0.3em] sm:text-base sm:tracking-[0.36em] md:text-lg ${
-                          finish === "gold" ? "text-[#F0CF98]" : "text-ivory"
-                        }`}
-                        style={{
-                          textShadow:
-                            finish === "gold"
-                              ? "0 1px 12px rgba(12,11,10,0.95), 0 0 14px rgba(215,177,118,0.5)"
-                              : "0 1px 12px rgba(12,11,10,0.95)"
-                        }}
-                      >
-                        {initials}
-                      </span>
-                    </motion.div>
+                      key={`laser-${engravePulse}-${finish}`}
+                      initial={{ left: "-20%", opacity: 0.9 }}
+                      animate={{ left: "120%", opacity: 0 }}
+                      transition={{ duration: 0.9, ease: EASE }}
+                      aria-hidden
+                      className="pointer-events-none absolute inset-y-0 w-16 bg-gradient-to-r from-transparent via-gold-light/35 to-transparent blur-sm"
+                    />
                   )}
-                </AnimatePresence>
+
+                  <div className="absolute left-4 top-4 flex items-center gap-2 rounded-sm border border-gold/35 bg-ink/80 px-3 py-1.5 backdrop-blur-md">
+                    <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+                    <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-ivory">
+                      {selectedSize.ml} · {finish === "gold" ? "Gold Foil" : "Platinum Etch"}
+                    </span>
+                  </div>
+
+                  <AnimatePresence mode="wait">
+                    {initials && (
+                      <motion.div
+                        key={`${initials}-${finish}-${scriptStyle}`}
+                        initial={{ opacity: 0, scale: 0.88 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.96 }}
+                        transition={{ duration: 0.35, ease: EASE }}
+                        className="pointer-events-none absolute left-1/2 top-[70%] -translate-x-1/2 -translate-y-1/2 text-center"
+                      >
+                        <span
+                          className={`font-serif text-sm tracking-[0.3em] sm:text-base sm:tracking-[0.36em] md:text-lg ${
+                            scriptStyle === "italic" ? "italic" : "not-italic"
+                          } ${finish === "gold" ? "text-[#F2D399]" : "text-ivory"}`}
+                          style={{
+                            textShadow:
+                              finish === "gold"
+                                ? "0 1px 14px rgba(12,11,10,0.98), 0 0 18px rgba(215,177,118,0.65)"
+                                : "0 1px 14px rgba(12,11,10,0.98), 0 0 12px rgba(245,239,230,0.35)"
+                          }}
+                        >
+                          {initials}
+                        </span>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
               </div>
 
-              {/* Monogram & Finish Controls */}
+              {/* Monogram, Finish & Typography Controls */}
               <div className="mt-6 grid gap-5 border-t border-gold/20 pt-6 sm:grid-cols-2 lg:grid-cols-[auto_1fr] lg:items-center">
                 <label className="flex items-center justify-between gap-3 sm:justify-start">
                   <span className="label text-beige">Monogram</span>
@@ -111,6 +172,7 @@ export default function Atelier({ showHeading = true }: { showHeading?: boolean 
                       type="button"
                       onClick={() => {
                         setFinish(mode);
+                        setEngravePulse((c) => c + 1);
                         setSaved(false);
                       }}
                       className={`flex-1 rounded-sm border px-4 py-2.5 text-xs font-medium uppercase tracking-[0.16em] transition-colors duration-300 sm:flex-none ${
@@ -125,10 +187,10 @@ export default function Atelier({ showHeading = true }: { showHeading?: boolean 
                 </div>
               </div>
 
-              {/* Flacon Volume Selector */}
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-gold/15 pt-5">
-                <span className="label text-beige">Flacon Format</span>
-                <div className="flex flex-wrap gap-2">
+              {/* Flacon Volume + Letterform Style */}
+              <div className="mt-5 flex flex-col gap-4 border-t border-gold/15 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="label mr-1 text-beige">Format</span>
                   {F.sizes.map((s, idx) => (
                     <button
                       key={s.ml}
@@ -137,7 +199,7 @@ export default function Atelier({ showHeading = true }: { showHeading?: boolean 
                         setSizeIdx(idx);
                         setSaved(false);
                       }}
-                      className={`rounded-sm border px-3.5 py-2 text-xs font-medium uppercase tracking-[0.18em] transition-colors duration-300 ${
+                      className={`rounded-sm border px-3 py-1.5 text-xs font-medium uppercase tracking-[0.16em] transition-colors duration-300 ${
                         sizeIdx === idx
                           ? "border-gold bg-gold/20 text-gold"
                           : "border-gold/25 bg-ink/40 text-beige hover:border-gold/55 hover:text-ivory"
@@ -147,16 +209,44 @@ export default function Atelier({ showHeading = true }: { showHeading?: boolean 
                     </button>
                   ))}
                 </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="label mr-1 text-beige">Style</span>
+                  {(["serif", "italic"] as const).map((styleMode) => (
+                    <button
+                      key={styleMode}
+                      type="button"
+                      onClick={() => {
+                        setScriptStyle(styleMode);
+                        setEngravePulse((c) => c + 1);
+                        setSaved(false);
+                      }}
+                      className={`rounded-sm border px-3 py-1.5 text-xs font-medium uppercase tracking-[0.16em] transition-colors duration-300 ${
+                        scriptStyle === styleMode
+                          ? "border-gold bg-gold/20 text-gold"
+                          : "border-gold/25 bg-ink/40 text-beige hover:border-gold/55 hover:text-ivory"
+                      }`}
+                    >
+                      {styleMode === "serif" ? "Roman" : "Italic"}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           </Reveal>
 
-          {/* Interactive Wearing Ritual Selector */}
-          <Reveal delay={0.15}>
+          {/* Interactive Wearing Ritual + Concentric Sillage Wave Visualizer */}
+          <Reveal delay={0.12}>
             <div className="stripe-card flex h-full flex-col justify-between rounded-sm p-6 sm:p-8 lg:p-9">
               <div>
-                <p className="label mb-4 text-gold">Wearing Ritual</p>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="label text-gold">Wearing Ritual</p>
+                  <span className="text-xs uppercase tracking-[0.18em] text-muted">
+                    {waveInfo.radiusLabel}
+                  </span>
+                </div>
+
+                <div className="mt-4 grid grid-cols-3 gap-2">
                   {F.rituals.map((r, idx) => {
                     const active = idx === ritualIdx;
                     return (
@@ -186,6 +276,42 @@ export default function Atelier({ showHeading = true }: { showHeading?: boolean 
                   })}
                 </div>
 
+                {/* Animated Sillage Diffusion Aura */}
+                <div className="relative mt-6 flex h-36 items-center justify-center overflow-hidden rounded-sm border border-gold/20 bg-ink/75">
+                  {[1, 2, 3, 4].map((ring) => {
+                    const visible = ring <= waveInfo.rings;
+                    return (
+                      <motion.div
+                        key={ring}
+                        animate={{
+                          scale: visible ? [0.92, 1.06, 0.92] : 0.4,
+                          opacity: visible ? 0.55 - ring * 0.1 : 0
+                        }}
+                        transition={
+                          prefersReduced
+                            ? { duration: 0.3 }
+                            : {
+                                duration: 3.2 + ring * 0.6,
+                                repeat: Infinity,
+                                ease: "easeInOut"
+                              }
+                        }
+                        style={{
+                          width: `${ring * 48 + 34}px`,
+                          height: `${ring * 48 + 34}px`
+                        }}
+                        className="pointer-events-none absolute rounded-full border border-gold/55"
+                      />
+                    );
+                  })}
+                  <div className="relative z-10 flex flex-col items-center">
+                    <span className="font-serif text-2xl text-gold">{waveInfo.glyph}</span>
+                    <span className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.24em] text-ivory">
+                      {ritual.sillage}
+                    </span>
+                  </div>
+                </div>
+
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={ritual.id}
@@ -193,17 +319,17 @@ export default function Atelier({ showHeading = true }: { showHeading?: boolean 
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.35, ease: EASE }}
-                    className="mt-7 sm:mt-8"
+                    className="mt-6"
                   >
                     <p className="label text-muted">{ritual.timeOfDay}</p>
-                    <h3 className="mt-2 font-serif text-3xl font-light italic text-ivory sm:text-4xl">
+                    <h3 className="mt-1.5 font-serif text-3xl font-light italic text-ivory sm:text-4xl">
                       {ritual.name}
                     </h3>
-                    <p className="mt-4 font-serif text-lg leading-relaxed text-beige sm:text-xl">
+                    <p className="mt-3 font-serif text-lg leading-relaxed text-beige sm:text-xl">
                       {ritual.ritual}
                     </p>
 
-                    <dl className="mt-7 space-y-4 border-t border-gold/20 pt-6">
+                    <dl className="mt-6 space-y-3 border-t border-gold/20 pt-5">
                       <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
                         <dt className="label text-muted">Dominant Accord</dt>
                         <dd className="text-base text-ivory sm:text-right">{ritual.accord}</dd>
@@ -219,10 +345,11 @@ export default function Atelier({ showHeading = true }: { showHeading?: boolean 
                 </AnimatePresence>
               </div>
 
-              <div className="mt-8 border-t border-gold/20 pt-6">
+              <div className="mt-7 border-t border-gold/20 pt-5">
                 <p className="text-sm leading-relaxed text-beige">
-                  Complimentary atelier engraving previewed for{" "}
-                  <span className="font-medium text-ivory">{initials || "PRADA"}</span> on{" "}
+                  Engraving preview:{" "}
+                  <span className="font-medium text-ivory">{initials || "PRADA"}</span> (
+                  {scriptStyle === "italic" ? "Italic" : "Roman"}) on{" "}
                   <span className="font-medium text-ivory">{selectedSize.ml}</span> in{" "}
                   <span className="font-medium text-gold">
                     {finish === "gold" ? "Gold Foil" : "Platinum Etch"}
@@ -233,7 +360,7 @@ export default function Atelier({ showHeading = true }: { showHeading?: boolean 
                 <button
                   type="button"
                   onClick={() => setSaved(true)}
-                  className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-sm border border-gold bg-gold px-6 py-3 text-xs font-medium uppercase tracking-[0.2em] text-ink transition-colors duration-300 hover:bg-gold-light"
+                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-sm border border-gold bg-gold px-6 py-3 text-xs font-medium uppercase tracking-[0.2em] text-ink transition-colors duration-300 hover:bg-gold-light"
                 >
                   <span>
                     {saved ? "Atelier Specification Prepared ✓" : "Prepare Bespoke Specification"}
