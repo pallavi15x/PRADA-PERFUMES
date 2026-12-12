@@ -41,8 +41,8 @@ export const fragrance = {
     "An invitation to explore and express the paradoxical dimensions of timeless elegance—where crisp white neroli meets warm, bio-converted amber.",
   family: "Amber Floral",
   bottle: "Faceted triangular crystal flacon, crowned with a geometric obsidian cap.",
-  discoverHref: "#atelier",
-  collectionHref: "#atelier",
+  discoverHref: "/atelier",
+  collectionHref: "/fragrance",
   noteStages: [
     {
       id: "top",

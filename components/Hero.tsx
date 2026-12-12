@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   FRAME_COUNT,
   FILM_DURATION_SEC,
@@ -119,7 +120,6 @@ export default function Hero() {
       const iw = bmp.width;
       const ih = bmp.height;
       if (!iw || !ih) return;
-      // Full-bleed edge-to-edge cover; hero container proportions prevent giant zoom on mobile
       const s = Math.max(cw / iw, ch / ih);
       const dw = iw * s;
       const dh = ih * s;
@@ -136,7 +136,7 @@ export default function Hero() {
       if (!bmp0) return;
 
       ctx.globalAlpha = 1;
-      ctx.fillStyle = "#080706";
+      ctx.fillStyle = "#0C0B0A";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       drawFrame(bmp0, 1);
@@ -149,8 +149,8 @@ export default function Hero() {
       if (p > 0.975) fadeAlpha = (p - 0.975) / 0.025;
       else if (p < 0.025 && ready) fadeAlpha = 1 - p / 0.025;
       if (fadeAlpha > 0.005) {
-        ctx.globalAlpha = Math.min(0.85, fadeAlpha * 0.85);
-        ctx.fillStyle = "#080706";
+        ctx.globalAlpha = Math.min(0.8, fadeAlpha * 0.8);
+        ctx.fillStyle = "#0C0B0A";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
 
@@ -224,20 +224,38 @@ export default function Hero() {
 
   if (reduced === true) {
     return (
-      <section className="relative aspect-[16/11] min-h-[340px] w-full overflow-hidden bg-ink sm:aspect-[16/10] sm:min-h-[420px] md:aspect-auto md:h-[100svh]">
+      <section className="relative aspect-[16/11] min-h-[420px] w-full overflow-hidden bg-ink sm:aspect-[16/10] sm:min-h-[480px] md:aspect-auto md:h-[94svh]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={frameSrc(85)}
           alt="PRADA perfume bottle on black marble"
           className="absolute inset-0 h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/25 to-ink/55" />
-        <div className="absolute inset-0 flex items-center justify-center px-6 pt-10 text-center md:pt-0">
-          <div>
+        <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/30 to-ink/60" />
+        <div className="container relative flex h-full items-center justify-center pt-16 text-center">
+          <div className="max-w-2xl">
             <p className="label mb-3 text-gold">PRADA MILANO · THE ART OF FRAGRANCE</p>
-            <h1 className="font-serif text-3xl font-light italic sm:text-5xl md:text-6xl">
+            <h1 className="font-serif text-4xl font-light italic text-ivory sm:text-5xl md:text-7xl">
               An invisible signature.
             </h1>
+            <p className="mt-4 text-base text-beige sm:text-lg">
+              Sculpted in golden amber and luminous white neroli.
+            </p>
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <Link
+                href="/fragrance"
+                className="inline-flex items-center gap-2 rounded-sm bg-gold px-6 py-3 text-xs font-medium uppercase tracking-[0.2em] text-ink transition-colors hover:bg-gold-light"
+              >
+                <span>Discover the Fragrance</span>
+                <span aria-hidden>→</span>
+              </Link>
+              <Link
+                href="/atelier"
+                className="inline-flex items-center rounded-sm border border-gold/55 bg-ink/70 px-6 py-3 text-xs font-medium uppercase tracking-[0.2em] text-ivory backdrop-blur-sm transition-colors hover:border-gold"
+              >
+                Personalize Flacon
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -247,7 +265,7 @@ export default function Hero() {
   return (
     <section
       ref={section}
-      className="relative aspect-[16/11] min-h-[340px] w-full overflow-hidden bg-ink sm:aspect-[16/10] sm:min-h-[420px] md:aspect-auto md:h-[100svh]"
+      className="relative aspect-[16/11] min-h-[420px] w-full overflow-hidden bg-ink sm:aspect-[16/10] sm:min-h-[480px] md:aspect-auto md:h-[94svh]"
       aria-label="The fragrance story"
     >
       <div ref={wrap} className="absolute inset-0 h-full w-full">
@@ -259,11 +277,11 @@ export default function Hero() {
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink/60 via-ink/15 to-ink/70"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink/65 via-ink/15 to-ink/80"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_34%,rgba(8,7,6,0.62)_100%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_36%,rgba(12,11,10,0.68)_100%)]"
         />
       </div>
 
@@ -275,68 +293,79 @@ export default function Hero() {
               els.current[i] = e;
             }}
             style={{ opacity: i === 0 ? 1 : 0, willChange: "opacity, transform" }}
-            className={`absolute inset-0 flex items-center px-5 pt-10 pb-8 sm:px-8 sm:pt-12 md:px-[7vw] md:py-0 ${s.pos}`}
+            className="container absolute inset-0 flex h-full items-center pt-16 pb-10 sm:pt-20 md:py-0"
           >
-            <div className={s.big ? "mx-auto max-w-xl md:max-w-2xl" : "max-w-[16rem] sm:max-w-[22rem] md:max-w-md"}>
-              <p className="mb-2 text-[0.54rem] uppercase tracking-[0.22em] text-gold sm:mb-3 sm:text-[0.62rem] sm:tracking-[0.32em] md:text-[0.65rem] md:tracking-[0.36em]">
-                {s.eyebrow}
-              </p>
-              <div
-                ref={(e) => {
-                  lines.current[i] = e;
-                }}
-                className={`mb-2.5 h-px w-10 bg-gold/75 sm:mb-4 sm:w-12 ${
-                  s.pos.includes("text-center")
-                    ? "mx-auto"
-                    : s.pos.includes("text-right")
-                      ? "ml-auto"
-                      : ""
-                } origin-left`}
-                style={{ transform: i === 0 ? "scaleX(1)" : "scaleX(0)", willChange: "transform" }}
-              />
-              {s.big ? (
-                <h1
-                  className="font-serif text-3xl font-light italic leading-[1.08] tracking-wide text-ivory sm:text-5xl md:text-6xl lg:text-7xl"
-                  style={{ textShadow: "0 4px 36px rgba(8,7,6,0.92)" }}
-                >
-                  {s.t}
-                </h1>
-              ) : (
-                <h2
-                  className="font-serif text-2xl font-light italic leading-[1.12] text-ivory sm:text-4xl md:text-5xl"
-                  style={{ textShadow: "0 4px 30px rgba(8,7,6,0.95)" }}
-                >
-                  {s.t}
-                </h2>
-              )}
-              {s.s && (
-                <p
-                  className="mt-2 text-[0.72rem] font-light leading-relaxed tracking-wide text-ivory/90 sm:mt-3 sm:text-sm md:mt-4 md:text-base"
-                  style={{ textShadow: "0 2px 20px rgba(8,7,6,0.95)" }}
-                >
-                  {s.s}
+            <div className={`flex w-full ${s.pos}`}>
+              <div className={s.big ? "mx-auto max-w-2xl" : "max-w-sm sm:max-w-md md:max-w-lg"}>
+                <p className="mb-2.5 text-[11px] font-medium uppercase tracking-[0.24em] text-gold sm:mb-3 sm:text-xs sm:tracking-[0.3em]">
+                  {s.eyebrow}
                 </p>
-              )}
-              {s.cta && (
-                <a
-                  href="#fragrance"
-                  className="mt-3.5 inline-block border border-gold/75 bg-ink/60 px-4 py-2 text-[0.58rem] uppercase tracking-[0.22em] text-gold backdrop-blur-sm transition-all duration-500 hover:bg-gold hover:text-ink sm:mt-5 sm:px-6 sm:py-2.5 sm:text-[0.65rem] sm:tracking-[0.28em] md:mt-6 md:px-7 md:py-3 md:text-[0.68rem] md:tracking-[0.32em]"
-                >
-                  Discover the Fragrance
-                </a>
-              )}
+                <div
+                  ref={(e) => {
+                    lines.current[i] = e;
+                  }}
+                  className={`mb-3 h-px w-12 bg-gold/85 sm:mb-4 sm:w-14 ${
+                    s.pos.includes("text-center")
+                      ? "mx-auto"
+                      : s.pos.includes("text-right")
+                        ? "ml-auto"
+                        : ""
+                  } origin-left`}
+                  style={{ transform: i === 0 ? "scaleX(1)" : "scaleX(0)", willChange: "transform" }}
+                />
+                {s.big ? (
+                  <h1
+                    className="font-serif text-4xl font-light italic leading-[1.06] tracking-wide text-ivory sm:text-6xl md:text-7xl"
+                    style={{ textShadow: "0 4px 36px rgba(12,11,10,0.9)" }}
+                  >
+                    {s.t}
+                  </h1>
+                ) : (
+                  <h2
+                    className="font-serif text-3xl font-light italic leading-[1.1] text-ivory sm:text-5xl md:text-6xl"
+                    style={{ textShadow: "0 4px 30px rgba(12,11,10,0.92)" }}
+                  >
+                    {s.t}
+                  </h2>
+                )}
+                {s.s && (
+                  <p
+                    className="mt-3 text-sm font-light leading-relaxed tracking-wide text-ivory/95 sm:mt-4 sm:text-base md:text-lg"
+                    style={{ textShadow: "0 2px 20px rgba(12,11,10,0.92)" }}
+                  >
+                    {s.s}
+                  </p>
+                )}
+                {s.cta && (
+                  <div className="mt-5 flex flex-wrap justify-center gap-3 sm:mt-7">
+                    <Link
+                      href="/fragrance"
+                      className="inline-flex items-center gap-2 rounded-sm border border-gold bg-gold px-5 py-2.5 text-xs font-medium uppercase tracking-[0.2em] text-ink transition-all duration-300 hover:bg-gold-light sm:px-7 sm:py-3"
+                    >
+                      <span>Discover the Fragrance</span>
+                      <span aria-hidden>→</span>
+                    </Link>
+                    <Link
+                      href="/atelier"
+                      className="inline-flex items-center rounded-sm border border-gold/65 bg-ink/70 px-5 py-2.5 text-xs font-medium uppercase tracking-[0.2em] text-ivory backdrop-blur-md transition-colors duration-300 hover:border-gold hover:bg-char sm:px-7 sm:py-3"
+                    >
+                      Atelier Engraving
+                    </Link>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center sm:bottom-5 md:bottom-7">
+      <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex justify-center sm:bottom-6 md:bottom-8">
         <a
-          href="#fragrance"
-          className="pointer-events-auto flex flex-col items-center gap-1 text-[0.54rem] uppercase tracking-[0.24em] text-beige/90 transition-colors duration-500 hover:text-gold sm:gap-2 sm:text-[0.62rem] sm:tracking-[0.32em] md:text-[0.65rem] md:tracking-[0.34em]"
+          href="#overview"
+          className="pointer-events-auto flex flex-col items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.24em] text-ivory/85 transition-colors duration-300 hover:text-gold sm:gap-2 sm:text-xs sm:tracking-[0.3em]"
         >
           <span>Scroll to Explore</span>
-          <span className="h-3 w-px animate-pulse bg-gradient-to-b from-gold/80 to-transparent sm:h-4 md:h-5" />
+          <span className="h-4 w-px animate-pulse bg-gradient-to-b from-gold to-transparent sm:h-5" />
         </a>
       </div>
     </section>
